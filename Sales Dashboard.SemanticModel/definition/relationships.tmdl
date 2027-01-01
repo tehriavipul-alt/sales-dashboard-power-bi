@@ -1,0 +1,16 @@
+relationship b5a34ba8-eab6-05ce-7ceb-ca74791768c8
+	fromColumn: Sales.OrderDate
+	toColumn: Date.Date
+
+relationship a7c59f0e-ede1-38c3-3d97-34a7587836a6
+	fromColumn: Sales.ProductKey
+	toColumn: Product.ProductKey
+
+relationship a7730cbd-fc50-3b7f-e528-83772e0790a6
+	fromColumn: Sales.CustomerKey
+	toColumn: Customer.CustomerKey
+
+relationship fa27191c-65fe-a925-9aa3-060cf94f38f4
+	fromColumn: Sales.TerritoryKey
+	toColumn: Territory.TerritoryKey
+

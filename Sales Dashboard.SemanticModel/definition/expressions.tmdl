@@ -1,0 +1,2 @@
+/// Where the CSV files live. To work offline, change this to a local folder path and swap Web.Contents for File.Contents.
+expression DataFolder = "https://raw.githubusercontent.com/tehriavipul-alt/sales-dashboard-power-bi/main/data/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

@@ -1,0 +1,43 @@
+/// One row per day, so months and years can be compared
+table Date
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Year
+
+	column MonthNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: MonthNumber
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: MonthNumber
+
+	partition Date = m
+		mode: import
+		source =
+				let
+					Days = List.Dates(#date(2011, 1, 1), 1096, #duration(1, 0, 0, 0)),
+					Dates = Table.FromList(Days, Splitter.SplitByNothing(), {"Date"}),
+					Types = Table.TransformColumnTypes(Dates, {{"Date", type date}}),
+					Years = Table.AddColumn(Types, "Year", each Date.Year([Date]), Int64.Type),
+					MonthNumbers = Table.AddColumn(Years, "MonthNumber", each Date.Month([Date]), Int64.Type),
+					Months = Table.AddColumn(MonthNumbers, "Month", each Date.ToText([Date], "MMM", "en-US"), type text)
+				in
+					Months
+

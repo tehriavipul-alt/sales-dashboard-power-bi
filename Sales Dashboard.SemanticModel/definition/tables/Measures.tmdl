@@ -1,0 +1,92 @@
+/// All calculations live here
+table Measures
+
+	/// Money from sales, before any costs
+	measure 'Total Sales' = SUM(Sales[SalesAmount])
+		formatString: \$#,0
+
+	/// What the products cost to make or buy
+	measure 'Total Cost' = SUM(Sales[Cost])
+		formatString: \$#,0
+
+	/// Sales less product cost
+	measure 'Profit' = [Total Sales] - [Total Cost]
+		formatString: \$#,0
+
+	/// Profit kept from each dollar of sales
+	measure 'Profit Margin' = DIVIDE([Profit], [Total Sales])
+		formatString: 0.0%
+
+	/// Number of different orders
+	measure 'Orders' = DISTINCTCOUNT(Sales[OrderNumber])
+		formatString: #,0
+
+	/// Average money per order
+	measure 'Average Order Value' = DIVIDE([Total Sales], [Orders])
+		formatString: \$#,0
+
+	/// Number of different customers who bought
+	measure 'Customers' = DISTINCTCOUNT(Sales[CustomerKey])
+		formatString: #,0
+
+	/// Sales in the same period one year earlier
+	measure 'Sales Last Year' = CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: \$#,0
+
+	/// Change from last year. Blank unless one year is selected
+	measure 'Sales Growth' = 
+			IF(
+				HASONEVALUE('Date'[Year]),
+				DIVIDE([Total Sales] - [Sales Last Year], [Sales Last Year])
+			)
+		formatString: 0.0%
+
+	/// Customers with more than one order in the chosen period
+	measure 'Repeat Customers' = COUNTROWS(FILTER(VALUES(Sales[CustomerKey]), [Orders] > 1))
+		formatString: #,0
+
+	/// Share of customers who ordered more than once
+	measure 'Repeat Customer Rate' = DIVIDE([Repeat Customers], [Customers])
+		formatString: 0.0%
+
+	/// Share of sales that came from repeat customers
+	measure 'Repeat Share of Sales' = 
+			DIVIDE(
+				SUMX(FILTER(VALUES(Sales[CustomerKey]), [Orders] > 1), [Total Sales]),
+				[Total Sales]
+			)
+		formatString: 0.0%
+
+	/// Orders with at least one bike
+	measure 'Bike Orders' = CALCULATE([Orders], 'Product'[Category] = "Bikes")
+		formatString: #,0
+
+	/// Bike orders that also had an accessory
+	measure 'Bike Orders With Accessory' = 
+			VAR BikeOrders = CALCULATETABLE(VALUES(Sales[OrderNumber]), 'Product'[Category] = "Bikes")
+			VAR AccessoryOrders = CALCULATETABLE(VALUES(Sales[OrderNumber]), 'Product'[Category] = "Accessories")
+			RETURN COUNTROWS(INTERSECT(BikeOrders, AccessoryOrders))
+		formatString: #,0
+
+	/// Share of bike orders that also had an accessory
+	measure 'Accessory Attach Rate' = DIVIDE([Bike Orders With Accessory], [Bike Orders])
+		formatString: 0.0%
+
+	/// A product group as a share of all products
+	measure 'Share of Total Sales' = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL('Product')))
+		formatString: 0.0%
+
+	column Placeholder
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition Measures = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [Placeholder = text], {})
+				in
+					Source
+
